@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>單日 Task List - FullCalendar 範例</title>
+    
+    <!-- FullCalendar CSS -->
+    <link href='https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.11/index.global.min.css' rel='stylesheet' />
+    <link href='https://cdn.jsdelivr.net/npm/@fullcalendar/daygrid@6.1.11/index.global.min.css' rel='stylesheet' />
+    <link href='https://cdn.jsdelivr.net/npm/@fullcalendar/timegrid@6.1.11/index.global.min.css' rel='stylesheet' />
+    <link href='https://cdn.jsdelivr.net/npm/@fullcalendar/list@6.1.11/index.global.min.css' rel='stylesheet' />
+    
+    <style>
+        body {
+            font-family: Arial, 'Microsoft JhengHei', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        
+        #calendar {
+            background-color: white;
+        }
+        
+        /* 自定義 FullCalendar 樣式 */
+        .fc-list-day-cushion {
+            background-color: #e3f2fd !important;
+            color: #1976d2 !important;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .fc-list-event {
+            border-left: 4px solid #4caf50 !important;
+            margin-bottom: 2px;
+        }
+        
+        .fc-list-event:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .fc-list-event-title {
+            font-size: 14px;
+            padding: 8px 12px;
+        }
+        
+        .fc-toolbar {
+            margin-bottom: 20px;
+        }
+        
+        .fc-toolbar-title {
+            font-size: 20px !important;
+            font-weight: bold;
+        }
+        
+        /* 視圖切換按鈕樣式 */
+        .fc-button-group .fc-button {
+            background-color: #2196F3 !important;
+            border-color: #2196F3 !important;
+            color: white !important;
+            font-weight: bold;
+            margin: 0 2px;
+        }
+        
+        .fc-button-group .fc-button:hover {
+            background-color: #1976d2 !important;
+            border-color: #1976d2 !important;
+        }
+        
+        .fc-button-group .fc-button-active {
+            background-color: #1565c0 !important;
+            border-color: #1565c0 !important;
+        }
+        
+        /* 隱藏列表視圖的時間欄 */
+        .fc-list-event-time {
+            display: none !important;
+        }
+        
+        .fc-list-event-graphic {
+            display: none !important;
+        }
+        
+        /* 月視圖和週視圖的事件樣式 */
+        .fc-event {
+            font-size: 12px;
+            padding: 2px 4px;
+            margin: 1px 0;
+        }
+        
+        .fc-daygrid-event {
+            margin: 1px;
+        }
+        
+        /* 日期格子樣式 */
+        .fc-daygrid-day-number {
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .fc-day-today {
+            background-color: #fff3e0 !important;
+        }
+        
+        .instructions {
+            background-color: #f0f8ff;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #2196F3;
+            margin-bottom: 20px;
+        }
+        
+        .instructions h3 {
+            margin-top: 0;
+            color: #1976d2;
+        }
+        
+        .instructions ul {
+            margin-bottom: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>單日 Task List 範例</h1>
+        
+        <div class="instructions">
+            <h3>使用說明：</h3>
+            <ul>
+                <li>使用上方的視圖切換按鈕：<strong>月</strong>、<strong>週</strong>、<strong>日</strong></li>
+                <li>使用 Prev、Next 按鈕切換日期，點擊 Today 回到今天</li>
+                <li>月視圖：顯示整月任務概覽</li>
+                <li>週視圖：顯示單週任務安排</li>
+                <li>日視圖：顯示單日任務清單（無時間軸）</li>
+                <li>測試資料範圍：2026-01-21 至 2026-01-30</li>
+            </ul>
+        </div>
+        
+        <div id='calendar'></div>
+    </div>
+    
+    <!-- FullCalendar JavaScript -->
+    <script src='https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.11/index.global.min.js'></script>
+    <script src='https://cdn.jsdelivr.net/npm/@fullcalendar/daygrid@6.1.11/index.global.min.js'></script>
+    <script src='https://cdn.jsdelivr.net/npm/@fullcalendar/timegrid@6.1.11/index.global.min.js'></script>
+    <script src='https://cdn.jsdelivr.net/npm/@fullcalendar/list@6.1.11/index.global.min.js'></script>
+    
+    <script>
+        // 生成測試資料的函數
+        function generateTestData() {
+            const tasks = [];
+            const startDate = new Date('2026-01-21');
+            const endDate = new Date('2026-01-30');
+            
+            // 任務類型樣本
+            const taskTypes = [
+                '處理請款文件',
+                '客戶電話會議',
+                '撰寫專案報告',
+                '系統維護檢查',
+                '員工績效評估',
+                '供應商談判',
+                '產品測試驗收',
+                '財務報表審核',
+                '市場調研分析',
+                '團隊會議討論',
+                '合約條款確認',
+                '技術文件撰寫',
+                '客服問題回覆',
+                '庫存管理盤點',
+                '安全檢查巡視',
+                '培訓課程準備',
+                '預算規劃修訂',
+                '專案進度追蹤',
+                '設備採購評估',
+                '業務流程優化',
+                '品質控制檢驗',
+                '資料備份作業',
+                '網站內容更新',
+                '銷售數據分析',
+                '法規遵循檢查'
+            ];
+            
+            const departments = ['人資', '財務', '業務', '技術', '行政', '採購', '品保'];
+            const priorities = ['高', '中', '低'];
+            
+            // 為每一天生成任務
+            for (let date = new Date(startDate); date <= endDate; date.setDate(date.getDate() + 1)) {
+                const currentDate = date.toISOString().split('T')[0];
+                const taskCount = Math.floor(Math.random() * 16) + 5; // 5-20 筆任務
+                
+                for (let i = 0; i < taskCount; i++) {
+                    const taskType = taskTypes[Math.floor(Math.random() * taskTypes.length)];
+                    const department = departments[Math.floor(Math.random() * departments.length)];
+                    const priority = priorities[Math.floor(Math.random() * priorities.length)];
+                    const number = Math.floor(Math.random() * 99) + 1;
+                    
+                    let title;
+                    if (Math.random() > 0.5) {
+                        title = `${taskType} #${number} (${department}部)`;
+                    } else {
+                        title = `[${priority}] ${taskType} - ${department}部門`;
+                    }
+                    
+                    tasks.push({
+                        title: title,
+                        date: currentDate,
+                        allDay: true,
+                        backgroundColor: getRandomColor(),
+                        borderColor: 'transparent'
+                    });
+                }
+            }
+            
+            return tasks;
+        }
+        
+        // 隨機顏色生成函數
+        function getRandomColor() {
+            const colors = [
+                '#4CAF50', '#2196F3', '#FF9800', '#9C27B0', 
+                '#F44336', '#795548', '#607D8B', '#3F51B5',
+                '#00BCD4', '#8BC34A', '#FFC107', '#E91E63'
+            ];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+        
+        // 初始化 FullCalendar
+        document.addEventListener('DOMContentLoaded', function() {
+            const calendarEl = document.getElementById('calendar');
+            const testData = generateTestData();
+            
+            const calendar = new FullCalendar.Calendar(calendarEl, {
+                // 基本配置
+                initialView: 'dayGridMonth',
+                initialDate: '2026-01-21', // 設定初始日期
+                locale: 'zh-tw',
+                
+                // 頭部工具列設定 - 添加視圖切換按鈕
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,timeGridWeek,listDay'
+                },
+                
+                // 自定義按鈕文字
+                buttonText: {
+                    month: '月',
+                    week: '週',
+                    day: '日',
+                    today: '今天',
+                    prev: '上一個',
+                    next: '下一個'
+                },
+                
+                // 視圖設定
+                views: {
+                    // 月視圖設定
+                    dayGridMonth: {
+                        displayEventEnd: false,
+                        dayMaxEvents: 3, // 限制每天最多顯示3個事件，其餘顯示"+更多"
+                        moreLinkText: function(num) {
+                            return '+' + num + ' 更多';
+                        }
+                    },
+                    // 週視圖設定  
+                    timeGridWeek: {
+                        displayEventEnd: false,
+                        allDaySlot: true,
+                        allDayText: '全天',
+                        slotMinTime: '08:00:00',
+                        slotMaxTime: '20:00:00',
+                        slotDuration: '01:00:00'
+                    },
+                    // 日視圖（列表）設定
+                    listDay: {
+                        displayEventEnd: false,
+                        displayEventTime: false
+                    }
+                },
+                
+                // 事件資料
+                events: testData,
+                
+                // 日期標題格式
+                listDayFormat: {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                    weekday: 'long'
+                },
+                
+                // 事件格式設定
+                eventTimeFormat: false, // 隱藏時間
+                
+                // 事件點擊處理
+                eventClick: function(info) {
+                    alert('任務：' + info.event.title + '\n日期：' + info.event.startStr);
+                },
+                
+                // 點擊日期處理（月視圖中點擊日期切換到日視圖）
+                dateClick: function(info) {
+                    if (calendar.view.type === 'dayGridMonth') {
+                        calendar.changeView('listDay', info.dateStr);
+                    }
+                },
+                
+                // 更多事件點擊處理
+                moreLinkClick: function(info) {
+                    calendar.changeView('listDay', info.date);
+                },
+                
+                // 無事件時的顯示文字
+                noEventsText: '今日無任務',
+                
+                // 高度設定
+                height: 'auto',
+                
+                // 其他設定
+                eventDisplay: 'block',
+                dayMaxEvents: false // 不限制顯示事件數量
+            });
+            
+            calendar.render();
+            
+            // 在控制台輸出測試資料資訊
+            console.log('=== 測試資料統計 ===');
+            console.log('總任務數：', testData.length);
+            
+            // 按日期統計
+            const dateStats = {};
+            testData.forEach(task => {
+                if (!dateStats[task.date]) {
+                    dateStats[task.date] = 0;
+                }
+                dateStats[task.date]++;
+            });
+            
+            Object.keys(dateStats).sort().forEach(date => {
+                console.log(`${date}: ${dateStats[date]} 筆任務`);
+            });
+        });
+    </script>
+</body>
+</html>
